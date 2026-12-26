@@ -284,6 +284,7 @@ async function admin(){
   <div class="box"><h3>Edit any score</h3><select id="sel">${all.map(x => `<option value="${x.r}-${x.s}">${esc(x.text)}</option>`).join("")}</select><button id="ed">Edit</button></div>
   <div class="box"><h3>Deadlines and links</h3>${ROUNDS.map((n,k) => `${n}<input class="dl" value="${esc(S.deadlines[k]||"")}">`).join("")}Rules link<input id="rules" value="${esc(S.rules||"")}" placeholder="https://">Match Day group link<input id="link" value="${esc(S.link||"")}" placeholder="https://"><button class="main" id="si">Save</button></div>
   <div class="box"><h3>Prize money and sponsor</h3><textarea id="prizes" rows="4" placeholder="Champion: ... Tk">${esc(S.prizes||"")}</textarea><input id="sname" placeholder="Sponsor name" value="${esc(S.sponsor||"")}">Sponsor photo<input type="file" id="sfile" accept="image/*"><button class="main" id="sp">Save</button> <button id="rmp">Remove photo</button></div>
+  <div class="box"><h3>Copy fixtures</h3>${[1,2,3].map(d => `<button class="md" data-d="${d}">Matchday ${d}</button> `).join("")}<textarea id="ctext" rows="10" readonly placeholder="Tap a matchday"></textarea></div>
   <div class="box"><h3>Reset</h3><p class="small">Deletes the draw, fixtures and all scores. Player names stay.</p><button id="reset">Reset tournament</button></div>
   <button id="out">Log out</button>`;
   const save = async patch => {
@@ -331,6 +332,15 @@ async function admin(){
     if (del.error) return alert(del.error.message);
     await save({draw:null, fixtures:false});
   };
+  box.querySelectorAll(".md").forEach(b => b.onclick = async () => {
+    if (!S.fixtures || info().live) return alert("Generate the group fixtures first.");
+    const d = +b.dataset.d;
+    const text = `EPF UCL Tournament 2026\nGroup Stage - Matchday ${d}\n\n` + [...L].map((c,g) =>
+      `Group ${c}\n` + [0,1].map(n => who(0, g*6 + (d-1)*2 + n).map(name).join(" vs ")).join("\n")).join("\n\n");
+    $("ctext").value = text;
+    try { await navigator.clipboard.writeText(text); alert("Matchday " + d + " copied."); }
+    catch (e) { $("ctext").select(); alert("Press and hold the text to copy it."); }
+  });
   $("out").onclick = async () => { await db.auth.signOut(); admin(); };
 }
 addEventListener("hashchange", route);
