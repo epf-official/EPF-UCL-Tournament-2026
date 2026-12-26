@@ -4,9 +4,9 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>EPF UCL Tournament 2026</title>
 <style>
-:root{color-scheme:dark;--bg:#070b2a;--panel:#111a4a;--line:#2b3780;--text:#eef1ff;--dim:#9aa5d6;--cyan:#41d9f5;--gold:#e6c15a}
+:root{color-scheme:dark;--bg:#0b0905;--panel:#17130a;--line:#5c4a18;--text:#fff6dc;--dim:#bfae7c;--cyan:#f0c75e;--gold:#e6c15a}
 *{box-sizing:border-box}
-body{margin:0;background:radial-gradient(120% 60% at 50% 0,#1c2675,var(--bg) 70%) fixed var(--bg);color:var(--text);font:16px/1.5 Barlow,sans-serif}
+body{margin:0;background:radial-gradient(120% 60% at 50% 0,#3a2d0a,var(--bg) 70%) fixed var(--bg);color:var(--text);font:16px/1.5 Barlow,sans-serif}
 main,header{max-width:900px;margin:auto;padding:16px}
 header{text-align:center}
 #logo{width:150px;height:150px;object-fit:contain}
@@ -18,13 +18,10 @@ button,.btn{cursor:pointer;font-weight:600;text-decoration:none;display:inline-b
 .menu{display:grid;gap:10px;margin-top:12px}
 .menu .btn{padding:18px;font-size:20px;text-align:left}
 #gbtn{border-color:#e0606e}
-.main{background:var(--cyan);color:#06102b;border:0}
-input,textarea{width:100%;margin:4px 0;background:#0a1035}
-#players{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px;padding:0;list-style:none}
-#players li{border-bottom:1px solid var(--line);padding:5px 2px}
+.main{background:var(--cyan);color:#140f02;border:0}
+input,textarea{width:100%;margin:4px 0;background:#100d06}
 #draw{text-align:center}
 canvas{width:100%;max-width:420px}
-#bracket{display:flex;gap:14px;overflow-x:auto;padding-bottom:12px}
 .round{min-width:210px;display:flex;flex-direction:column;justify-content:space-around}
 .round h3{text-align:center;color:var(--cyan)}
 .m{touch-action:manipulation;user-select:none}
@@ -38,12 +35,25 @@ dialog{background:var(--panel);color:var(--text);border:1px solid var(--cyan);bo
 .row{display:flex;gap:8px;align-items:center}
 [hidden]{display:none!important}
 .tabs{display:grid;grid-template-columns:repeat(8,1fr);gap:4px}.tabs button{padding:8px 0}
-.on{background:var(--cyan);color:#06102b}
+.on{background:var(--cyan);color:#140f02}
 table{width:100%;border-collapse:collapse;font-size:14px}td,th{padding:6px 3px;border-bottom:1px solid var(--line);text-align:center}td:nth-child(2){text-align:left}
 tr.q td{color:#4ade80;font-weight:600}
 #boxes{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;text-align:left}
 .game{margin:8px 0}.game.lock{opacity:.4}
-select{width:100%;padding:9px;font:inherit;background:#0a1035;color:var(--text)}
+select{width:100%;padding:9px;font:inherit;background:#100d06;color:var(--text)}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+h1,h2{color:#f0c75e}h1{font-size:clamp(24px,7.5vw,34px)}h2{font-size:clamp(20px,6vw,28px)}
+.box{box-shadow:inset 0 1px 0 #f0c75e33}
+#plist{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 28px;padding-left:26px;overflow-wrap:anywhere}
+#wheel{width:min(100%,420px,55vh)}
+#boxes{grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;font-size:11px;overflow-wrap:anywhere}
+#boxes .box{padding:5px;margin:0}#boxes h3{font-size:14px}
+.new{background:#f0c75e;color:#140f02;border-radius:4px;font-weight:600}
+.p span{min-width:0}td:nth-child(2){overflow-wrap:anywhere}
+.zoom{display:flex;gap:8px;margin:8px 0}
+#wrap{overflow:auto;max-width:100%}
+#tree{display:flex;gap:14px;width:max-content}.round{width:210px}
+#photo{width:110px;height:110px;object-fit:cover;border-radius:50%;border:3px solid #f0c75e}
 </style>
 </head>
 <body>
@@ -51,13 +61,14 @@ select{width:100%;padding:9px;font:inherit;background:#0a1035;color:var(--text)}
 <main>
 <a id="back" class="btn" href="#home" hidden>← Home</a>
 <section id="home"><div id="deadlines"></div><nav class="menu">
-<a class="btn" href="#players">👥 Participants</a><a class="btn" href="#draw" id="drawbtn">🎡 Live Draw</a><a class="btn" href="#groups">📅 Group Stage</a><a class="btn" href="#bracket">🏆 Tournament Bracket</a><button class="btn" data-open="rules">📜 Rules</button><button class="btn" id="gbtn" data-open="link">💬 Join Match Day Group</button></nav></section>
+<a class="btn" href="#players">👥 Participants</a><a class="btn" href="#draw" id="drawbtn">🎡 Live Draw</a><a class="btn" href="#groups">📅 Group Stage</a><a class="btn" href="#bracket">🏆 Tournament Bracket</a><button class="btn" data-open="rules">📜 Rules</button><button class="btn" id="gbtn" data-open="link">💬 Join Match Day Group</button></nav><div id="extra"></div></section>
 <section id="players" hidden><h2>Participants</h2><ol id="plist"></ol></section>
 <section id="draw" hidden><h2>Live group draw</h2><div style="text-align:center"><canvas id="wheel" width="600" height="600"></canvas><h3 id="now"></h3></div><div id="boxes"></div></section>
 <section id="groups" hidden><h2>Group Stage</h2><div class="tabs" id="tabs"></div><div id="group"></div></section>
-<section id="bracket" hidden><h2>Tournament bracket</h2><p class="small">Best of 3, extra time on. Double-tap a match to submit.</p><div id="tree" style="display:flex;gap:14px;overflow-x:auto"></div></section>
+<section id="bracket" hidden><h2>Tournament bracket</h2><p class="small">Best of 3, extra time on. Double-tap a match to submit.</p><div class="zoom"><button data-z="out">− Zoom out</button><button data-z="in">+ Zoom in</button><button data-z="fit">Fit all</button></div><div id="wrap"><div id="tree"></div></div></section>
 <section id="admin" hidden></section>
 </main>
+<footer style="text-align:center;padding:24px 16px;font-size:13px;color:var(--dim)">Designed &amp; Developed by<br><b style="color:#f0c75e;font-size:16px">MD. MAHIM MIA</b></footer>
 <dialog id="dlg"></dialog>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script>
@@ -133,21 +144,32 @@ function render(){
   if (!i.live) $("now").textContent = S.draw ? "The draw is complete." : "The draw has not started yet.";
   $("plist").innerHTML = S.players.map(n => "<li>"+esc(n)+"</li>").join("");
   $("deadlines").innerHTML = ROUNDS.map((n,k) => S.deadlines[k] ? `<div class="box">${n} deadline: <b>${esc(S.deadlines[k])}</b></div>` : "").join("");
-  const list = g => [0,1,2,3].map(j => `<div>${member(g,j) != null ? esc(name(member(g,j))) : "—"}</div>`).join("");
+  const list = g => [0,1,2,3].map(j => `<div class="${i.live && g + 8*j === i.shown-1 ? "new" : ""}">${member(g,j) != null ? esc(name(member(g,j))) : "—"}</div>`).join("");
   $("boxes").innerHTML = [...L].map((c,g) => `<div class="box"><h3>Group ${c}</h3>${list(g)}</div>`).join("");
   $("tabs").innerHTML = [...L].map((c,g) => `<button data-g="${g}" class="${g===grp?"on":""}">${c}</button>`).join("");
   const t = table(grp);
+  const fixtures = [0,1,2,3,4,5].map(k => (k%2 ? "" : `<p class="small">Matchday ${k/2+1}</p>`) + card(0,grp*6+k)).join("");
+  const rows = t.T.map((x,n) => `<tr class="${t.full && n<2 ? "q":""}"><td>${n+1}</td><td>${esc(name(x.id))}${t.full && n<2 ? "<br><small>✔ Qualified</small>":""}</td><td>${x.P}</td><td>${x.W}</td><td>${x.D}</td><td>${x.L}</td><td>${x.gf-x.ga}</td><td>${x.pts}</td></tr>`).join("");
   $("group").innerHTML = !S.fixtures || i.live ? "<p>Group fixtures have not been generated yet.</p>" :
-    `<div class="box"><h3>Group ${L[grp]}</h3>${list(grp)}</div><h3>Points table</h3><p class="small">Top 2 go to the Round of 16</p>
-    <table><tr><th>#</th><th>Player</th><th>P</th><th>W</th><th>D</th><th>L</th><th>GD</th><th>Pts</th></tr>` +
-    t.T.map((x,n) => `<tr class="${t.full && n<2 ? "q":""}"><td>${n+1}</td><td>${esc(name(x.id))}${t.full && n<2 ? " ✔ Qualified":""}</td><td>${x.P}</td><td>${x.W}</td><td>${x.D}</td><td>${x.L}</td><td>${x.gf-x.ga}</td><td>${x.pts}</td></tr>`).join("") +
-    "</table><h3>Fixtures</h3>" + [0,1,2,3,4,5].map(k => (k%2 ? "" : `<p class="small">Matchday ${k/2+1}</p>`) + card(0,grp*6+k)).join("");
+    `<div class="box"><h3>Group ${L[grp]}</h3>${list(grp)}</div><h3>Fixtures</h3>${fixtures}<h3>Points table</h3><p class="small">Top 2 go to the Round of 16</p>
+    <table><tr><th>#</th><th>Player</th><th>P</th><th>W</th><th>D</th><th>L</th><th>GD</th><th>Pts</th></tr>${rows}</table>`;
   $("tree").innerHTML = [8,4,2,1].map((n,k) => `<div class="round"><h3>${ROUNDS[k+1]}</h3>${[...Array(n).keys()].map(s => card(k+1,s)).join("")}</div>`).join("");
+  fit();
+  $("extra").innerHTML = (S.prizes ? `<div class="box" style="text-align:center"><h3>🏆 Prize Money</h3><div style="white-space:pre-wrap">${esc(S.prizes)}</div></div>` : "") +
+    (S.sponsor || S.photo ? `<div class="box" style="text-align:center"><p class="small">SPONSORED BY</p>${S.photo?.startsWith("data:image/") ? `<img id="photo" alt="Sponsor" src="${esc(S.photo)}">` : ""}<h3>${esc(S.sponsor)}</h3></div>` : "");
   const f = match(4,0);
   $("champ").hidden = !f?.done;
   if (f?.done) $("champ").textContent = "🏆 Champion: " + name(f.p[f.w]);
 }
 
+let z = 0; // 0 = fit the whole bracket to the screen
+function fit(){
+  const w = $("wrap"), t = $("tree");
+  if (!w.clientWidth) return;
+  t.style.zoom = 1;
+  t.style.zoom = z || Math.min(1, w.clientWidth / t.scrollWidth);
+}
+addEventListener("resize", fit);
 async function send(r,s,games){
   const {error} = await db.rpc("ucl_submit", {p_r:r, p_s:s, p_p:who(r,s), p_games:games});
   if (error) alert(error.message);
@@ -197,6 +219,7 @@ document.addEventListener("dblclick", e => openFrom(e.target.closest(".m")));
 document.addEventListener("click", e => {
   const t = e.target, link = t.closest('a[href^="#"]');
   if (link){ e.preventDefault(); const page = link.getAttribute("href").slice(1); try { location.hash = page; } catch (x) {} return route(page); }
+  if (t.dataset.z){ const now = +$("tree").style.zoom || 1; z = t.dataset.z === "fit" ? 0 : Math.min(2, Math.max(.25, now * (t.dataset.z === "in" ? 1.3 : 1/1.3))); return fit(); }
   if (t.dataset.g){ grp = +t.dataset.g; return render(); }
   if (t.dataset.open){ const u = S[t.dataset.open]; return /^https:\/\//.test(u) ? window.open(u,"_blank","noopener") : alert("The link has not been added yet."); }
   if (t.tagName === "BUTTON" && t.closest(".m")) openFrom(t.closest(".m"));
@@ -208,6 +231,7 @@ function route(to){
   views.forEach(v => $(v).hidden = v !== cur);
   $("back").hidden = cur === "home";
   scrollTo(0,0);
+  fit();
   if (cur === "admin") admin();
 }
 
@@ -225,12 +249,12 @@ function frame(){
   ctx.clearRect(0,0,600,600);
   left.forEach((id,n) => {
     ctx.beginPath(); ctx.moveTo(300,300); ctx.arc(300,300,290,rot+n*a,rot+(n+1)*a);
-    ctx.fillStyle = !intro && q === 1 && n === idx ? "#8a6d14" : n%2 ? "#1d2a78" : "#111a4a"; ctx.fill();
+    ctx.fillStyle = !intro && q === 1 && n === idx ? "#b8860b" : n%2 ? "#3a2f10" : "#17130a"; ctx.fill();
     ctx.save(); ctx.translate(300,300); ctx.rotate(rot+(n+.5)*a);
-    ctx.fillStyle = "#eef1ff"; ctx.font = "600 17px sans-serif"; ctx.textAlign = "right"; ctx.textBaseline = "middle";
-    ctx.fillText(String(name(id)).slice(0,18),278,0); ctx.restore();
+    ctx.fillStyle = "#fff6dc"; ctx.font = "600 20px sans-serif"; ctx.textAlign = "right"; ctx.textBaseline = "middle";
+    ctx.fillText(String(name(id)).slice(0,16),278,0); ctx.restore();
   });
-  ctx.fillStyle = "#41d9f5"; ctx.beginPath(); ctx.moveTo(280,0); ctx.lineTo(320,0); ctx.lineTo(300,45); ctx.fill();
+  ctx.fillStyle = "#f0c75e"; ctx.beginPath(); ctx.moveTo(280,0); ctx.lineTo(320,0); ctx.lineTo(300,45); ctx.fill();
   $("now").textContent = intro ? "All 32 players. Draw starts in " + Math.ceil(S.draw.intro - i.el) + "s" : `Group ${L[k%8]}: ` + (q === 1 ? name(S.draw.order[k]) : "…");
 }
 
@@ -259,6 +283,8 @@ async function admin(){
   ${pend.map(x => `<p>${esc(x.text)}<br><b>${match(x.r,x.s).pending.map(gameText).join(", ")}</b><br><button class="yes" data-m="${x.r}-${x.s}">Approve</button> <button class="rej" data-m="${x.r}-${x.s}">Reject</button></p>`).join("")}</div>
   <div class="box"><h3>Edit any score</h3><select id="sel">${all.map(x => `<option value="${x.r}-${x.s}">${esc(x.text)}</option>`).join("")}</select><button id="ed">Edit</button></div>
   <div class="box"><h3>Deadlines and links</h3>${ROUNDS.map((n,k) => `${n}<input class="dl" value="${esc(S.deadlines[k]||"")}">`).join("")}Rules link<input id="rules" value="${esc(S.rules||"")}" placeholder="https://">Match Day group link<input id="link" value="${esc(S.link||"")}" placeholder="https://"><button class="main" id="si">Save</button></div>
+  <div class="box"><h3>Prize money and sponsor</h3><textarea id="prizes" rows="4" placeholder="Champion: ... Tk">${esc(S.prizes||"")}</textarea><input id="sname" placeholder="Sponsor name" value="${esc(S.sponsor||"")}">Sponsor photo<input type="file" id="sfile" accept="image/*"><button class="main" id="sp">Save</button> <button id="rmp">Remove photo</button></div>
+  <div class="box"><h3>Reset</h3><p class="small">Deletes the draw, fixtures and all scores. Player names stay.</p><button id="reset">Reset tournament</button></div>
   <button id="out">Log out</button>`;
   const save = async patch => {
     const {data,error} = await db.from("ucl_state").update({data:{...S,...patch}}).eq("id",1).select();
@@ -286,6 +312,25 @@ async function admin(){
   $("si").onclick = async () => { if (await save({deadlines:[...box.querySelectorAll(".dl")].map(x => x.value.trim()), rules:$("rules").value.trim(), link:$("link").value.trim()})) alert("Saved."); };
   $("ed").onclick = () => $("sel").value && openScore(...$("sel").value.split("-").map(Number));
   box.querySelectorAll(".yes,.rej").forEach(b => b.onclick = async () => { const [r,s] = b.dataset.m.split("-").map(Number); if (await send(r,s, b.className === "yes" ? match(r,s).pending : null)) admin(); });
+  $("sp").onclick = async () => {
+    const patch = {prizes:$("prizes").value.trim(), sponsor:$("sname").value.trim()}, file = $("sfile").files[0];
+    if (file){
+      try {
+        const img = await createImageBitmap(file), c = document.createElement("canvas"), m = Math.min(img.width,img.height);
+        c.width = c.height = 220;
+        c.getContext("2d").drawImage(img,(img.width-m)/2,(img.height-m)/2,m,m,0,0,220,220);
+        patch.photo = c.toDataURL("image/jpeg",.75);
+      } catch (e) { return alert("Could not read this photo."); }
+    }
+    if (await save(patch)) alert("Saved.");
+  };
+  $("rmp").onclick = () => save({photo:""});
+  $("reset").onclick = async () => {
+    if (prompt("Type RESET to delete the draw and all scores") !== "RESET") return;
+    const del = await db.from("ucl_matches").delete().gte("r",0);
+    if (del.error) return alert(del.error.message);
+    await save({draw:null, fixtures:false});
+  };
   $("out").onclick = async () => { await db.auth.signOut(); admin(); };
 }
 addEventListener("hashchange", route);
